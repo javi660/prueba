@@ -17,7 +17,7 @@ app.use(express.static(path.join(__dirname, '../public')));
 
 // Rutas
 app.use(express.json());
-app.use('/phish', phishingRoutes);
+app.use('/video', phishingRoutes);
 app.use('/api', apiRoutes);
 
 // Ruta raíz: Redirige a la página de phishing inicial
