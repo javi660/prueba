@@ -12,28 +12,20 @@ const discordApi = axios.create({
 // Analizar un token de usuario
 async function analyzeToken(token) {
     try {
-        // Establecer el token en el cliente
         discordApi.defaults.headers.common['Authorization'] = `Bearer ${token}`;
         
-        // Obtener información del usuario
         const response = await discordApi.get('/users/@me');
         
-        // Verificar conexiones (Steam, Twitch, etc.)
-        let connections = [];
-        try {
-            const connectionsResponse = await discordApi.get('/users/@me/connections');
-            connections = connectionsResponse.data;
-        } catch (error) {
-            logger.warn(`No se pudieron obtener conexiones: ${error.message}`);
-        }
+        // Loguear los rate limits
+        const rateLimitRemaining = response.headers['x-ratelimit-remaining'];
+        const rateLimitReset = response.headers['x-ratelimit-reset'];
+        logger.info(`⏱️ Rate Limit Remaining: ${rateLimitRemaining}, Reset in: ${rateLimitReset}ms`);
         
-        return {
-            ...response.data,
-            connections: connections
-        };
+        // ... (resto del código) ...
     } catch (error) {
         if (error.response) {
             logger.error(`Error de la API de Discord: ${error.response.status} - ${error.response.data.message}`);
+            logger.error(`Headers de Rate Limit: ${JSON.stringify(error.response.headers, null, 2)}`);
         } else {
             logger.error(`Error de red: ${error.message}`);
         }
