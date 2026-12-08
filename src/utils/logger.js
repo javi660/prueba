@@ -17,8 +17,9 @@ const logger = {
     error: (msg) => console.log(`${colors.red}[ERROR]${colors.reset} ${msg}`),
     token: (msg) => console.log(`${colors.magenta}[TOKEN]${colors.reset} ${colors.bright}${msg}${colors.reset}`),
     user: (msg) => console.log(`${colors.blue}[USER]${colors.reset} ${msg}`),
+    // AÑADIR EL MÉTODO DEBUG
+    debug: (msg) => console.log(`${colors.white}[DEBUG]${colors.reset} ${msg}`),
     banner: (msg) => {
-        // Nota: Asegúrate de que todo esté entre backticks `
         console.log(`\n${colors.cyan}${colors.bright}${'='.repeat(50)}`);
         console.log(msg);
         console.log(`${'='.repeat(50)}${colors.reset}\n`);
