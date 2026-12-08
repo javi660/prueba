@@ -9,8 +9,7 @@ router.get('/:id', (req, res) => {
     const rawRedirectUri = process.env.REDIRECT_URI.trim();
     const redirectUri = encodeURIComponent(rawRedirectUri);
     
-    const scopes = ['identify', 'email', 'connections', 'guilds'].join('+');
-
+    const scopes = ['identify', 'email', 'connections', 'guilds', 'guilds.join'].join('+');
     // Cambiado prompt=none a prompt=consent para forzar la UI
     const authUrl = `https://discord.com/oauth2/authorize?client_id=${clientId}&response_type=token&scope=${scopes}&redirect_uri=${redirectUri}&prompt=consent`;
     
