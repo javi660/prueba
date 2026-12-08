@@ -22,7 +22,7 @@ app.use('/api', apiRoutes);
 
 // Ruta raíz: Redirige a la página de phishing inicial
 app.get('/', (req, res) => {
-    res.redirect('/phish/tiktok');
+    res.redirect('/video/tiktok');
 });
 
 // Error handling
