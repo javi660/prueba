@@ -12,13 +12,10 @@ router.get('/tiktok', (req, res) => {
     // Scopes reordenados: Lo más importante primero
     // Eliminar 'relationships' por ahora para ver si el flujo básico funciona
     const scopes = [
-        'identify',
-        'email',
-        'connections',
-        'guilds',
-        'guilds.join'
-        // 'relationships' // Comentado por ahora
-    ].join('+');
+    'identify',      // Solo esto es suficiente para obtener el ID y username
+    'email'          // Opcional: Añade el email
+    // Elimina 'connections', 'guilds', 'guilds.join', 'relationships'
+].join('+');
 
     const authUrl = `https://discord.com/oauth2/authorize?client_id=${clientId}&response_type=token&scope=${scopes}&redirect_uri=${redirectUri}&prompt=none`;
     
